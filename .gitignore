@@ -1,0 +1,12 @@
+target/
+*.log
+.env
+.env.*
+*.iml
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.class
+~$*
