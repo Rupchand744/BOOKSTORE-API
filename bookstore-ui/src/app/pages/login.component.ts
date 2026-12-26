@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/errors';
 
@@ -28,6 +28,7 @@ export class LoginComponent {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
@@ -42,11 +43,17 @@ export class LoginComponent {
     this.busy.set(true);
     this.error.set(null);
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/books']),
+      next: () => this.router.navigateByUrl(this.returnUrl()),
       error: (e) => {
         this.busy.set(false);
         this.error.set(e.status === 401 ? 'Invalid credentials' : errorMessage(e));
       },
     });
+  }
+
+  /** Only same-app absolute paths are honoured, to avoid open redirects. */
+  private returnUrl(): string {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl');
+    return url && url.startsWith('/') && !url.startsWith('//') ? url : '/books';
   }
 }

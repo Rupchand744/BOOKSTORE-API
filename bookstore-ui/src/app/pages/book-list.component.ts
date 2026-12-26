@@ -14,9 +14,7 @@ import { Book } from '../core/models';
   template: `
     <div class="toolbar">
       <h1>Books</h1>
-      @if (auth.isAdmin()) {
-        <a class="btn primary" routerLink="/books/new">+ New book</a>
-      }
+      <a class="btn primary" routerLink="/books/new">+ Add book</a>
     </div>
 
     @if (message()) { <div class="alert success">{{ message() }}</div> }

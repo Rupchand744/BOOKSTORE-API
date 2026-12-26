@@ -10,7 +10,8 @@ import { CartService } from './core/cart.service';
     <header class="nav">
       <a class="brand" routerLink="/books">Bookstore</a>
       <nav>
-        <a routerLink="/books" routerLinkActive="active">Books</a>
+        <a routerLink="/books" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Books</a>
+        <a routerLink="/books/new" routerLinkActive="active">Add book</a>
         @if (auth.isLoggedIn()) {
           <a routerLink="/cart" routerLinkActive="active">Cart ({{ cart.count() }})</a>
         }

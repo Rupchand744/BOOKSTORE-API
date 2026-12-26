@@ -13,7 +13,8 @@ export const routes: Routes = [
   { path: 'register', component: RegisterComponent },
   { path: 'books', component: BookListComponent },
   // 'new' must be declared before ':id' so it is not parsed as an id.
-  { path: 'books/new', component: BookFormComponent, canActivate: [adminGuard] },
+  // Reachable by any signed-in user so non-admins get a clear "admin only" message instead of a silent redirect.
+  { path: 'books/new', component: BookFormComponent, canActivate: [authGuard] },
   { path: 'books/:id/edit', component: BookFormComponent, canActivate: [adminGuard] },
   { path: 'books/:id', component: BookDetailComponent },
   { path: 'cart', component: CartComponent, canActivate: [authGuard] },

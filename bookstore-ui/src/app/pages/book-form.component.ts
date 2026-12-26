@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../core/auth.service';
 import { BookService } from '../core/book.service';
 import { errorMessage } from '../core/errors';
 import { BookRequest } from '../core/models';
@@ -11,7 +12,12 @@ import { BookRequest } from '../core/models';
   template: `
     <a routerLink="/books">← Back to books</a>
     <div class="card">
-      <h1>{{ isEdit() ? 'Edit book' : 'New book' }}</h1>
+      <h1>{{ isEdit() ? 'Edit book' : 'Add new book' }}</h1>
+      @if (!auth.isAdmin()) {
+        <div class="alert error">
+          Only administrators can add or change books. You are signed in as a regular user.
+        </div>
+      }
       @if (error()) { <div class="alert error">{{ error() }}</div> }
       <form [formGroup]="form" (ngSubmit)="submit()">
         <label>ISBN
@@ -35,7 +41,7 @@ import { BookRequest } from '../core/models';
           </label>
         </div>
         <div class="actions">
-          <button class="btn primary" type="submit" [disabled]="form.invalid || busy()">Save</button>
+          <button class="btn primary" type="submit" [disabled]="form.invalid || busy() || !auth.isAdmin()">Save</button>
           <a class="btn" routerLink="/books">Cancel</a>
         </div>
       </form>
@@ -46,6 +52,7 @@ export class BookFormComponent implements OnInit {
   /** Present only on the edit route (/books/:id/edit). */
   readonly id = input<string>();
 
+  protected readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly books = inject(BookService);
   private readonly router = inject(Router);

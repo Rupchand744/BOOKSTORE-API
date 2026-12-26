@@ -51,7 +51,8 @@ input.qty { width: 70px; display: inline-block; margin: 0; padding: 4px; }
 .table th { background: #f7f8fa; font-size: 13px; color: #57606a; }
 .table .num { text-align: right; }
 .table .center { text-align: center; }
-.table td.actions { justify-content: flex-end; }
+.table td.actions { display: table-cell; text-align: right; white-space: nowrap; }
+.table td.actions > * { margin-left: 6px; }
 
 .toolbar { display: flex; justify-content: space-between; align-items: center; }
 .pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; }

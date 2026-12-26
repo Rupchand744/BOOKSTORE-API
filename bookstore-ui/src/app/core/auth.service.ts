@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, switchMap, tap } from 'rxjs';
+import { Observable, catchError, of, switchMap, tap } from 'rxjs';
 import { LoginRequest, RegisterRequest, TokenResponse, User } from './models';
 
 const TOKEN_KEY = 'bookstore.token';
@@ -19,11 +19,20 @@ export class AuthService {
   readonly isLoggedIn = computed(() => this._token() !== null);
   readonly isAdmin = computed(() => this._user()?.role === 'ADMIN');
 
-  /** Restores the user profile after a page reload (token kept in sessionStorage). */
-  init(): void {
-    if (this._token()) {
-      this.loadProfile().subscribe({ error: () => this.clear() });
+  /**
+   * Restores the user profile after a page reload (token kept in sessionStorage).
+   * Returned to the app initializer so route guards run only once the role is known.
+   */
+  init(): Observable<unknown> {
+    if (!this._token()) {
+      return of(null);
     }
+    return this.loadProfile().pipe(
+      catchError(() => {
+        this.clear();
+        return of(null);
+      }),
+    );
   }
 
   register(req: RegisterRequest): Observable<User> {
